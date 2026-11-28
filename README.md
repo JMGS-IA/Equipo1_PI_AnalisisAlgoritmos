@@ -6,7 +6,6 @@ Proyecto integrador de la EE **Análisis de Algoritmos**, Licenciatura en Ingeni
 
 | Nombre | Matrícula |
 | --- | --- |
-| ADRIANO COBO KING BRIAN | S23028345 |
 | BELTRAN SANTOS RAFAEL ALEJANDRO | S23017374 |
 | FRANCO TOLEDO YAEL | S23017346 |
 | GUTIERREZ SANTIAGO JESICA MARISSA | S23017365 |
