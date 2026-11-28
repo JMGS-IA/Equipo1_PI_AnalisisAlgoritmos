@@ -21,7 +21,7 @@ El programa permite registrar, ordenar y buscar matrículas desde la consola. El
 | Entrega | Archivos | Contenido |
 | --- | --- | --- |
 | Avance 1 | [Programa](src/avance-1/Equipo1_ProyectoIntegrador.py) | Registro de matrículas, Bubble Sort optimizado y búsqueda binaria. |
-| Avance 2 | [Programa](src/avance-2/EquipoX_PI_SegundaEntrega.py) · [Reporte en PDF](docs/avance-2/EquipoX_PI_SegundaEntrega.pdf) | Agrega Selection Sort e Insertion Sort, genera datos aleatorios, ordenados e inversos y compara los tiempos en milisegundos. |
+| Avance 2 | [Programa](src/avance-2/EquipoX_PI_SegundaEntrega.py) · | Agrega Selection Sort e Insertion Sort, genera datos aleatorios, ordenados e inversos y compara los tiempos en milisegundos. |
 
 ## Ejecución
 
