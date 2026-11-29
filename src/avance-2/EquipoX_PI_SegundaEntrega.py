@@ -120,8 +120,6 @@ def comparar_algoritmos(casos, repeticiones=REPETICIONES_PREDETERMINADAS):
         raise ValueError("Debe realizarse al menos una repetición.")
     resultados = {}
     for nombre_caso, datos in casos.items():
-        # Los casos son una permutación de 1..n, así que el resultado esperado
-        # se construye directamente, sin usar funciones de ordenamiento.
         esperado = list(range(1, len(datos) + 1))
         resultados[nombre_caso] = {}
         for nombre_algoritmo, algoritmo in ALGORITMOS:

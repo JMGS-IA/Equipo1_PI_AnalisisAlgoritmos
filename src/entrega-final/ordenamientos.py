@@ -1,150 +1,145 @@
-"""Los seis algoritmos de ordenamiento del proyecto, todos de implementación propia.
-
-No se usa ninguna función de ordenamiento de la librería de Python.
-Cada función ordena la lista que recibe en el mismo arreglo (de menor a mayor).
-
-Cuadráticos (avances 1 y 2): Bubble Sort optimizado, Selection Sort, Insertion Sort.
-Logarítmicos (entrega final): Merge Sort, Quick Sort (Lomuto) y Heap Sort.
-"""
+class Metricas:
+    def __init__(self):
+        self.comparaciones = 0
+        self.intercambios = 0
 
 
-# ----------------------------------------------------------------------------
-# Algoritmos cuadráticos, O(n²)
-# ----------------------------------------------------------------------------
-def bubble_sort_optimizado(datos):
-    """Ordena en el mismo arreglo; termina si una pasada no intercambia."""
+def bubble_sort_optimizado(datos, m):
+    comparaciones = intercambios = 0
     for limite in range(len(datos) - 1, 0, -1):
         hubo_intercambio = False
         for j in range(limite):
+            comparaciones += 1
             if datos[j] > datos[j + 1]:
                 datos[j], datos[j + 1] = datos[j + 1], datos[j]
+                intercambios += 1
                 hubo_intercambio = True
         if not hubo_intercambio:
             break
+    m.comparaciones += comparaciones
+    m.intercambios += intercambios
 
 
-def selection_sort(datos):
-    """Busca el mínimo y hace como máximo un intercambio por pasada."""
+def selection_sort(datos, m):
+    comparaciones = intercambios = 0
     for i in range(len(datos) - 1):
         indice_minimo = i
         for j in range(i + 1, len(datos)):
+            comparaciones += 1
             if datos[j] < datos[indice_minimo]:
                 indice_minimo = j
         if indice_minimo != i:
             datos[i], datos[indice_minimo] = datos[indice_minimo], datos[i]
+            intercambios += 1
+    m.comparaciones += comparaciones
+    m.intercambios += intercambios
 
 
-def insertion_sort(datos):
-    """Inserta cada elemento en el prefijo ordenado mediante desplazamientos."""
+def insertion_sort(datos, m):
+    comparaciones = intercambios = 0
     for i in range(1, len(datos)):
         actual = datos[i]
         j = i - 1
-        while j >= 0 and datos[j] > actual:
+        while j >= 0:
+            comparaciones += 1
+            if datos[j] <= actual:
+                break
             datos[j + 1] = datos[j]
+            intercambios += 1
             j -= 1
         if j + 1 != i:
             datos[j + 1] = actual
+    m.comparaciones += comparaciones
+    m.intercambios += intercambios
 
 
-# ----------------------------------------------------------------------------
-# Algoritmos logarítmicos, O(n log n) (Quick Sort: O(n²) en el peor caso)
-# ----------------------------------------------------------------------------
-def merge_sort(datos):
-    """Divide y vencerás: ordena cada mitad y luego las mezcla.
-
-    Recurrencia: T(n) = 2T(n/2) + O(n)  ->  Θ(n log n) en todos los casos.
-    Usa un arreglo auxiliar de tamaño n (no es in-place) y es estable.
-    """
+def merge_sort(datos, m):
     auxiliar = [0] * len(datos)
-    _merge_sort(datos, auxiliar, 0, len(datos) - 1)
+    _merge_sort(datos, auxiliar, 0, len(datos) - 1, m)
 
 
-def _merge_sort(datos, auxiliar, inicio, fin):
+def _merge_sort(datos, auxiliar, inicio, fin, m):
     if inicio >= fin:
         return
     medio = (inicio + fin) // 2
-    _merge_sort(datos, auxiliar, inicio, medio)
-    _merge_sort(datos, auxiliar, medio + 1, fin)
-    _mezclar(datos, auxiliar, inicio, medio, fin)
+    _merge_sort(datos, auxiliar, inicio, medio, m)
+    _merge_sort(datos, auxiliar, medio + 1, fin, m)
+    _mezclar(datos, auxiliar, inicio, medio, fin, m)
 
 
-def _mezclar(datos, auxiliar, inicio, medio, fin):
-    """Mezcla datos[inicio..medio] y datos[medio+1..fin], que ya están ordenados."""
+def _mezclar(datos, auxiliar, inicio, medio, fin, m):
     for k in range(inicio, fin + 1):
         auxiliar[k] = datos[k]
     i, j = inicio, medio + 1
     for k in range(inicio, fin + 1):
-        if i > medio:                       # la mitad izquierda ya se agotó
+        if i > medio:
             datos[k] = auxiliar[j]
             j += 1
-        elif j > fin:                       # la mitad derecha ya se agotó
+        elif j > fin:
             datos[k] = auxiliar[i]
             i += 1
-        elif auxiliar[j] < auxiliar[i]:     # estricto (<) para conservar la estabilidad
-            datos[k] = auxiliar[j]
-            j += 1
         else:
-            datos[k] = auxiliar[i]
-            i += 1
+            m.comparaciones += 1
+            if auxiliar[j] < auxiliar[i]:
+                datos[k] = auxiliar[j]
+                j += 1
+            else:
+                datos[k] = auxiliar[i]
+                i += 1
+        m.intercambios += 1
 
 
-def quick_sort(datos):
-    """Quick Sort con partición de Lomuto y el ÚLTIMO elemento como pivote.
-
-    Caso promedio: O(n log n). Peor caso: O(n²), cuando el pivote siempre queda
-    en un extremo (datos ya ordenados o en orden inverso). En ese caso la
-    recursión llega a profundidad n y Python lanza RecursionError al pasar su
-    límite de llamadas anidadas (unas 1,000): eso es el desbordamiento de pila.
-    """
-    _quick_sort(datos, 0, len(datos) - 1)
+def quick_sort(datos, m):
+    _quick_sort(datos, 0, len(datos) - 1, m)
 
 
-def _quick_sort(datos, bajo, alto):
+def _quick_sort(datos, bajo, alto, m):
     if bajo < alto:
-        p = particion_lomuto(datos, bajo, alto)
-        _quick_sort(datos, bajo, p - 1)
-        _quick_sort(datos, p + 1, alto)
+        p = particion_lomuto(datos, bajo, alto, m)
+        _quick_sort(datos, bajo, p - 1, m)
+        _quick_sort(datos, p + 1, alto, m)
 
 
-def particion_lomuto(datos, bajo, alto):
-    """Deja el pivote (datos[alto]) en su posición final y devuelve ese índice."""
+def particion_lomuto(datos, bajo, alto, m):
     pivote = datos[alto]
-    i = bajo - 1                            # frontera de los elementos <= pivote
+    i = bajo - 1
     for j in range(bajo, alto):
+        m.comparaciones += 1
         if datos[j] <= pivote:
             i += 1
             datos[i], datos[j] = datos[j], datos[i]
+            m.intercambios += 1
     datos[i + 1], datos[alto] = datos[alto], datos[i + 1]
+    m.intercambios += 1
     return i + 1
 
 
-def heap_sort(datos):
-    """Construye un montículo de máximos y extrae el mayor al final, una y otra vez.
-
-    Θ(n log n) en todos los casos, in-place y no estable.
-    """
+def heap_sort(datos, m):
     n = len(datos)
-    # 1) Construir el montículo: hundir cada nodo interno, del último al primero.
     for i in range(n // 2 - 1, -1, -1):
-        _hundir(datos, i, n)
-    # 2) Mover la raíz (el máximo) al final y restaurar el montículo restante.
+        _hundir(datos, i, n, m)
     for fin in range(n - 1, 0, -1):
         datos[0], datos[fin] = datos[fin], datos[0]
-        _hundir(datos, 0, fin)
+        m.intercambios += 1
+        _hundir(datos, 0, fin, m)
 
 
-def _hundir(datos, i, tamano):
-    """Baja datos[i] hasta que sea mayor o igual que sus dos hijos."""
+def _hundir(datos, i, tamano, m):
     while True:
         mayor = i
         izquierdo, derecho = 2 * i + 1, 2 * i + 2
-        if izquierdo < tamano and datos[izquierdo] > datos[mayor]:
-            mayor = izquierdo
-        if derecho < tamano and datos[derecho] > datos[mayor]:
-            mayor = derecho
+        if izquierdo < tamano:
+            m.comparaciones += 1
+            if datos[izquierdo] > datos[mayor]:
+                mayor = izquierdo
+        if derecho < tamano:
+            m.comparaciones += 1
+            if datos[derecho] > datos[mayor]:
+                mayor = derecho
         if mayor == i:
             return
         datos[i], datos[mayor] = datos[mayor], datos[i]
+        m.intercambios += 1
         i = mayor
 
 
@@ -158,11 +153,7 @@ ALGORITMOS = (
 )
 
 
-# ----------------------------------------------------------------------------
-# Verificación del resultado (se revisa a mano, sin funciones de librería)
-# ----------------------------------------------------------------------------
 def esta_ordenado(datos):
-    """True si cada elemento es menor o igual que el siguiente."""
     for i in range(len(datos) - 1):
         if datos[i] > datos[i + 1]:
             return False
@@ -170,7 +161,6 @@ def esta_ordenado(datos):
 
 
 def mismos_elementos(a, b):
-    """True si a y b tienen exactamente los mismos valores (con repeticiones)."""
     if len(a) != len(b):
         return False
     conteo = {}

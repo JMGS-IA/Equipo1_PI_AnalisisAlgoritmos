@@ -1,17 +1,8 @@
-"""Proyecto integrador · Entrega final · Equipo 1 · Análisis de Algoritmos.
-
-Conserva el menú de los avances 1 y 2 (registro de matrículas, ordenamiento,
-búsqueda binaria, casos de prueba y comparación) y agrega los algoritmos
-logarítmicos: Merge Sort, Quick Sort (Lomuto) y Heap Sort.
-
-Ejecución, desde la raíz del repositorio:
-    python3 src/entrega-final/Equipo1_PI_EntregaFinal.py
-"""
 from random import Random
 from statistics import median
 from time import perf_counter_ns
 
-from ordenamientos import ALGORITMOS, bubble_sort_optimizado, ordenamiento_correcto
+from ordenamientos import ALGORITMOS, Metricas, bubble_sort_optimizado, ordenamiento_correcto
 
 TAMANO_PREDETERMINADO = 5_000
 SEMILLA_PREDETERMINADA = 2026
@@ -19,6 +10,10 @@ REPETICIONES_PREDETERMINADAS = 3
 NOMBRES_CASOS = ("Aleatorios", "Ordenados", "Inversos")
 LETRAS = ("a", "b", "c", "d", "e", "f")
 DESBORDAMIENTO = "DESBORDAMIENTO"
+NOTA_INTERCAMBIOS = (
+    "Intercambios: en Insertion Sort se cuentan los desplazamientos y en Merge Sort las "
+    "copias al arreglo,\nporque estos dos algoritmos no intercambian pares de elementos."
+)
 
 
 def leer_entero(mensaje, minimo=1, predeterminado=None):
@@ -57,7 +52,6 @@ def mostrar_matriculas(matriculas):
 
 
 def generar_casos(tamano, semilla=SEMILLA_PREDETERMINADA):
-    """Genera tres órdenes de los mismos enteros positivos, sin duplicados."""
     if tamano < 1:
         raise ValueError("El tamaño debe ser mayor que cero.")
     ordenados = list(range(1, tamano + 1))
@@ -71,18 +65,15 @@ def generar_casos(tamano, semilla=SEMILLA_PREDETERMINADA):
 
 
 def medir_ordenamiento(algoritmo, datos):
-    """Ordena una copia y devuelve (copia, tiempo en ms).
-
-    Si el algoritmo se desborda (RecursionError), devuelve (None, DESBORDAMIENTO).
-    """
     copia = list(datos)
+    metricas = Metricas()
     inicio = perf_counter_ns()
     try:
-        algoritmo(copia)
+        algoritmo(copia, metricas)
     except RecursionError:
-        return None, DESBORDAMIENTO
+        return None, metricas, DESBORDAMIENTO
     fin = perf_counter_ns()
-    return copia, (fin - inicio) / 1_000_000
+    return copia, metricas, (fin - inicio) / 1_000_000
 
 
 def explicar_desbordamiento(nombre):
@@ -93,8 +84,14 @@ def explicar_desbordamiento(nombre):
     print("  (unas 1,000 llamadas anidadas). Es el peor caso de Quick Sort, O(n²).")
 
 
+def mostrar_metricas(nombre, metricas, tiempo_ms):
+    print(f"\n{nombre}")
+    print(f"  Comparaciones: {metricas.comparaciones:,}")
+    print(f"  Intercambios:  {metricas.intercambios:,}")
+    print(f"  Tiempo:        {tiempo_ms:.6f} ms")
+
+
 def comparar_algoritmos(casos, repeticiones=REPETICIONES_PREDETERMINADAS):
-    """Compara con copias nuevas y conserva los tiempos de cada ejecución."""
     if repeticiones < 1:
         raise ValueError("Debe realizarse al menos una repetición.")
     resultados = {}
@@ -102,8 +99,9 @@ def comparar_algoritmos(casos, repeticiones=REPETICIONES_PREDETERMINADAS):
         resultados[nombre_caso] = {}
         for nombre_algoritmo, algoritmo in ALGORITMOS:
             tiempos = []
+            metricas = None
             for _ in range(repeticiones):
-                ordenados, tiempo_ms = medir_ordenamiento(algoritmo, datos)
+                ordenados, metricas, tiempo_ms = medir_ordenamiento(algoritmo, datos)
                 if tiempo_ms == DESBORDAMIENTO:
                     tiempos = DESBORDAMIENTO
                     break
@@ -112,30 +110,31 @@ def comparar_algoritmos(casos, repeticiones=REPETICIONES_PREDETERMINADAS):
                         f"{nombre_algoritmo} no ordenó correctamente {nombre_caso}."
                     )
                 tiempos.append(tiempo_ms)
-            resultados[nombre_caso][nombre_algoritmo] = tiempos
+            resultados[nombre_caso][nombre_algoritmo] = (metricas, tiempos)
     return resultados
 
 
-def mostrar_tabla_comparativa(resultados):
-    """Muestra la mediana en ms de cada método para cada caso."""
+def mostrar_tabla_comparativa(resultados, tamano):
     encabezado = (
-        f"{'Algoritmo':<25} | {'Caso 1: aleatorios':>20} | "
-        f"{'Caso 2: ordenados':>20} | {'Caso 3: inversos':>20}"
+        f"{'Algoritmo':<25} | {'Comparaciones':>15} | {'Intercambios':>15} | {'Tiempo (ms)':>14}"
     )
-    print("\nTABLA COMPARATIVA — MEDIANA DEL TIEMPO (ms)")
-    print(encabezado)
-    print("-" * len(encabezado))
     hubo_desbordamiento = False
-    for nombre_algoritmo, _ in ALGORITMOS:
-        columnas = []
-        for caso in NOMBRES_CASOS:
-            tiempos = resultados[caso][nombre_algoritmo]
+    for caso in NOMBRES_CASOS:
+        print(f"\nCASO: {caso.upper()} (n = {tamano:,})")
+        print(encabezado)
+        print("-" * len(encabezado))
+        for nombre_algoritmo, _ in ALGORITMOS:
+            metricas, tiempos = resultados[caso][nombre_algoritmo]
             if tiempos == DESBORDAMIENTO:
-                columnas.append(f"{DESBORDAMIENTO:>20}")
                 hubo_desbordamiento = True
+                print(f"{nombre_algoritmo:<25} | {DESBORDAMIENTO:>50}")
             else:
-                columnas.append(f"{median(tiempos):20.6f}")
-        print(f"{nombre_algoritmo:<25} | " + " | ".join(columnas))
+                print(
+                    f"{nombre_algoritmo:<25} | {metricas.comparaciones:>15,} | "
+                    f"{metricas.intercambios:>15,} | {median(tiempos):>14.6f}"
+                )
+    print()
+    print(NOTA_INTERCAMBIOS)
     if hubo_desbordamiento:
         print()
         explicar_desbordamiento("Quick Sort (Lomuto)")
@@ -196,16 +195,15 @@ def ejecutar_comparacion_menu():
     casos = generar_casos(tamano)
     print(f"\nComparando los seis algoritmos con {tamano:,} elementos en los tres casos...")
     resultados = comparar_algoritmos(casos, repeticiones)
-    mostrar_tabla_comparativa(resultados)
-    print(f"Repeticiones por algoritmo y caso: {repeticiones}.")
+    mostrar_tabla_comparativa(resultados, tamano)
+    print(f"\nRepeticiones por algoritmo y caso: {repeticiones}.")
     print(f"Semilla para reproducir el caso aleatorio: {SEMILLA_PREDETERMINADA}.")
     print("Cada ejecución recibe una copia nueva del mismo caso.")
     print("El tiempo excluye generación, copia, verificación e impresión.")
-    print("La tabla muestra la mediana de las ejecuciones en milisegundos.")
+    print("La tabla muestra la mediana del tiempo de las ejecuciones en milisegundos.")
 
 
 def busqueda_binaria(matriculas, objetivo):
-    """Busca sobre un arreglo que debe estar ordenado de forma ascendente."""
     izquierda = 0
     derecha = len(matriculas) - 1
     while izquierda <= derecha:
@@ -258,21 +256,21 @@ def main():
             if seleccion is None:
                 continue
             nombre, algoritmo = seleccion
-            resultado, tiempo_ms = medir_ordenamiento(algoritmo, matriculas)
+            resultado, metricas, tiempo_ms = medir_ordenamiento(algoritmo, matriculas)
             if tiempo_ms == DESBORDAMIENTO:
                 explicar_desbordamiento(nombre)
                 print("Las matrículas se quedan como estaban.")
                 continue
             matriculas[:] = resultado
             ordenado = True
-            print(f"{nombre}: {tiempo_ms:.6f} ms")
+            mostrar_metricas(nombre, metricas, tiempo_ms)
             mostrar_matriculas(matriculas)
         elif opcion == "4":
             if not matriculas:
                 print("No hay matrículas registradas.")
                 continue
             if not ordenado:
-                bubble_sort_optimizado(matriculas)
+                bubble_sort_optimizado(matriculas, Metricas())
                 ordenado = True
                 print("El arreglo se ordenó antes de la búsqueda binaria.")
             buscar_matricula(matriculas)
