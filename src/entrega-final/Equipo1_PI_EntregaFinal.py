@@ -7,6 +7,7 @@ from ordenamientos import ALGORITMOS, Metricas, bubble_sort_optimizado, ordenami
 TAMANO_PREDETERMINADO = 5_000
 SEMILLA_PREDETERMINADA = 2026
 REPETICIONES_PREDETERMINADAS = 3
+TAMANOS_EXPERIMENTO = (1_000, 10_000, 50_000)
 NOMBRES_CASOS = ("Aleatorios", "Ordenados", "Inversos")
 LETRAS = ("a", "b", "c", "d", "e", "f")
 DESBORDAMIENTO = "DESBORDAMIENTO"
@@ -203,6 +204,69 @@ def ejecutar_comparacion_menu():
     print("La tabla muestra la mediana del tiempo de las ejecuciones en milisegundos.")
 
 
+def experimento_complejidad():
+    total = len(TAMANOS_EXPERIMENTO) * len(NOMBRES_CASOS) * len(ALGORITMOS)
+    print("\nEXPERIMENTO DE COMPLEJIDAD")
+    print(f"Seis algoritmos × tamaños {', '.join(f'{n:,}' for n in TAMANOS_EXPERIMENTO)} "
+          f"× casos aleatorio, ordenado e inverso = {total} ejecuciones.")
+    print("Con n = 50,000 los algoritmos cuadráticos pueden tardar varios minutos.\n")
+    encabezado = (
+        f"{'#':>3}  {'n':>6}  {'Caso':<10}  {'Algoritmo':<24} "
+        f"{'Comparaciones':>15} {'Intercambios':>15} {'Tiempo (ms)':>14}"
+    )
+    print(encabezado)
+    print("-" * len(encabezado))
+    resultados = {}
+    numero = 0
+    for tamano in TAMANOS_EXPERIMENTO:
+        casos = generar_casos(tamano)
+        for nombre_caso in NOMBRES_CASOS:
+            datos = casos[nombre_caso]
+            for nombre_algoritmo, algoritmo in ALGORITMOS:
+                numero += 1
+                print(f"{numero:>3}  {tamano:>6,}  {nombre_caso:<10}  {nombre_algoritmo:<24} ",
+                      end="", flush=True)
+                ordenados, metricas, tiempo_ms = medir_ordenamiento(algoritmo, datos)
+                if tiempo_ms == DESBORDAMIENTO:
+                    print(f"{DESBORDAMIENTO:>46}")
+                elif not ordenamiento_correcto(datos, ordenados):
+                    raise RuntimeError(f"{nombre_algoritmo} no ordenó correctamente {nombre_caso}.")
+                else:
+                    print(f"{metricas.comparaciones:>15,} {metricas.intercambios:>15,} "
+                          f"{tiempo_ms:>14.3f}")
+                resultados[(tamano, nombre_caso, nombre_algoritmo)] = (metricas, tiempo_ms)
+    mostrar_tabla_experimento(resultados)
+    return resultados
+
+
+def mostrar_tabla_experimento(resultados):
+    columnas = "".join(f" | {'n = ' + format(n, ','):>14}" for n in TAMANOS_EXPERIMENTO)
+    encabezado = f"{'Algoritmo':<24}{columnas}"
+    print("\nTABLA COMPARATIVA — TIEMPO DE EJECUCIÓN (ms) CONTRA n")
+    hubo_desbordamiento = False
+    for nombre_caso in NOMBRES_CASOS:
+        print(f"\nCaso: {nombre_caso}")
+        print(encabezado)
+        print("-" * len(encabezado))
+        for nombre_algoritmo, _ in ALGORITMOS:
+            celdas = []
+            for tamano in TAMANOS_EXPERIMENTO:
+                tiempo_ms = resultados[(tamano, nombre_caso, nombre_algoritmo)][1]
+                if tiempo_ms == DESBORDAMIENTO:
+                    hubo_desbordamiento = True
+                    celdas.append(f" | {DESBORDAMIENTO:>14}")
+                else:
+                    celdas.append(f" | {tiempo_ms:>14.3f}")
+            print(f"{nombre_algoritmo:<24}" + "".join(celdas))
+    print()
+    print(NOTA_INTERCAMBIOS)
+    if hubo_desbordamiento:
+        print()
+        explicar_desbordamiento("Quick Sort (Lomuto)")
+    print(f"\nSemilla del caso aleatorio: {SEMILLA_PREDETERMINADA}. "
+          "Cada ejecución recibe una copia nueva de los datos.")
+
+
 def busqueda_binaria(matriculas, objetivo):
     izquierda = 0
     derecha = len(matriculas) - 1
@@ -241,7 +305,8 @@ def main():
         print("4. Buscar matrícula (búsqueda binaria)")
         print("5. Generar y cargar un caso de prueba")
         print("6. Comparar los seis algoritmos en los tres casos")
-        print("7. Salir")
+        print("7. Experimento de complejidad (n = 1,000, 10,000 y 50,000)")
+        print("8. Salir")
         opcion = input("Selecciona una opción: ").strip()
         if opcion == "1":
             ingresar_matricula(matriculas)
@@ -281,10 +346,12 @@ def main():
         elif opcion == "6":
             ejecutar_comparacion_menu()
         elif opcion == "7":
+            experimento_complejidad()
+        elif opcion == "8":
             print("Programa finalizado.")
             break
         else:
-            print("Opción inválida. Selecciona del 1 al 7.")
+            print("Opción inválida. Selecciona del 1 al 8.")
 
 
 if __name__ == "__main__":
