@@ -14,27 +14,53 @@ Proyecto integrador de la EE **Análisis de Algoritmos**, Licenciatura en Ingeni
 
 ## Descripción del proyecto
 
-El programa permite registrar, ordenar y buscar matrículas desde la consola. El segundo avance compara cuánto tardan tres algoritmos en ordenar los mismos datos. Cada algoritmo recibe una copia de la entrada y la tabla muestra la mediana de los tiempos de ejecución en milisegundos.
+El programa registra, ordena y busca matrículas desde la consola. En la entrega final compara seis algoritmos de ordenamiento, todos de implementación propia, y contrasta su comportamiento real con su complejidad teórica:
 
-## Avances disponibles
+- **Cuadráticos, O(n²):** Bubble Sort optimizado, Selection Sort e Insertion Sort.
+- **Logarítmicos, O(n log n):** Merge Sort, Quick Sort (partición de Lomuto con el último elemento como pivote) y Heap Sort.
 
-| Entrega | Archivos | Contenido |
-| --- | --- | --- |
-| Avance 1 | [Programa](src/avance-1/Equipo1_ProyectoIntegrador.py) | Registro de matrículas, Bubble Sort optimizado y búsqueda binaria. |
-| Avance 2 | [Programa](src/avance-2/EquipoX_PI_SegundaEntrega.py) | Agrega Selection Sort e Insertion Sort, genera datos aleatorios, ordenados e inversos y compara los tiempos en milisegundos. |
+Cada algoritmo reporta el número de **comparaciones**, el número de **intercambios** y el **tiempo de ejecución en milisegundos**. El experimento de complejidad ejecuta los seis algoritmos con n = 1,000, 10,000 y 50,000 en los casos aleatorio, ordenado e inverso, y muestra una tabla comparativa. Si Quick Sort se desborda con datos ordenados o inversos, el programa lo reporta y explica la causa.
+
+El reporte con el análisis de complejidad está en [docs/](docs/).
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| [src/entrega-final/](src/entrega-final/) | Entrega final: [programa principal](src/entrega-final/Equipo1_PI_EntregaFinal.py) y [los seis algoritmos](src/entrega-final/ordenamientos.py). |
+| [src/avance-2/](src/avance-2/) | Avance 2: Selection Sort, Insertion Sort, casos de prueba y comparación de tiempos. |
+| [src/avance-1/](src/avance-1/) | Avance 1: registro de matrículas, Bubble Sort optimizado y búsqueda binaria. |
+| [docs/](docs/) | Reporte final en PDF. |
+
+## Requisitos
+
+- Python 3 (probado con 3.9 y 3.14).
+- Solo usa la biblioteca estándar; no requiere instalar nada.
 
 ## Ejecución
 
-Ambos programas usan la biblioteca estándar de Python 3.7 o posterior. Desde la raíz del repositorio, ejecuta el segundo avance para abrir la versión más reciente del menú.
+Desde la raíz del repositorio:
+
+```sh
+python3 src/entrega-final/Equipo1_PI_EntregaFinal.py
+```
+
+En Windows, usa `python` en lugar de `python3`.
+
+| Opción | Qué hace |
+| --- | --- |
+| 1 | Ingresar una matrícula. |
+| 2 | Mostrar las matrículas. |
+| 3 | Ordenar con uno de los seis algoritmos y ver sus comparaciones, intercambios y tiempo. |
+| 4 | Buscar una matrícula con búsqueda binaria. |
+| 5 | Generar un caso de prueba: aleatorio, ordenado o inverso. |
+| 6 | Comparar los seis algoritmos en los tres casos con el tamaño que elijas. |
+| 7 | Experimento de complejidad: n = 1,000, 10,000 y 50,000 en los tres casos. Tarda varios minutos por los algoritmos cuadráticos con n = 50,000. |
+| 8 | Salir. |
+
+Los avances anteriores se pueden consultar con:
 
 ```sh
 python3 src/avance-2/EquipoX_PI_SegundaEntrega.py
-```
-
-La opción **5** carga un caso de prueba. La opción **6** genera sus propios datos y compara los tres algoritmos en los tres casos. La opción **7** cierra el programa.
-
-Para consultar la primera versión, ejecuta el siguiente comando. En ese menú se sale con la opción **5**.
-
-```sh
 python3 src/avance-1/Equipo1_ProyectoIntegrador.py
 ```
